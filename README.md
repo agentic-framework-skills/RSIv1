@@ -86,6 +86,28 @@ zero-exposure pattern (`export NAME=$(sed|cat ...)` + stdin sync).
 
 ---
 
+## Architecture diagram
+
+```text
+        ┌────────────── RSI LOOP (t = 0..N-1) ──────────────┐
+        │                                                    │
+  M_t ─▶ GENERATE ─▶ VERIFY ─▶ MIX anchors ─▶ ADAPT (ΔW_t)   │
+          (proposes)  (external deterministic verifier)     │
+                    │                          │            │
+                    │                    MERGE (master      │
+                    │                     precision only)   │
+                    │                          │            │
+                    │                    EXPORT (drift-logged)
+                    │                          │            │
+                    └────── EVALUATE B_target/B_general ────┘
+                                   │
+                    GATE: promote iff +ε / ≥ −δ ──▶ M_{t+1}
+                              └─ fail: rollback + adjust + retry×1
+  Research repo (protocol/results/paper) ◀──logs──▶ Code repo (pipeline)
+```
+
+---
+
 ## Requirements
 
 - Any agent capable of loading a system prompt (or the `skills` CLI).
